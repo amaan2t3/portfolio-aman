@@ -28,6 +28,29 @@ function updateLegacyImageUrls(value) {
   return value;
 }
 
+function mergeSkillCategories(defaultSkills, savedSkills) {
+  const mergedCategories = savedSkills.map((savedCategory) => ({
+    ...savedCategory,
+    skills: Array.isArray(savedCategory.skills) ? [...savedCategory.skills] : [],
+  }));
+
+  defaultSkills.forEach((defaultCategory) => {
+    const savedCategory = mergedCategories.find((category) => category.title === defaultCategory.title);
+
+    if (!savedCategory) {
+      mergedCategories.push(defaultCategory);
+      return;
+    }
+
+    const savedSkillNames = new Set(savedCategory.skills.map((skill) => skill.name));
+    savedCategory.skills.push(
+      ...defaultCategory.skills.filter((skill) => !savedSkillNames.has(skill.name)),
+    );
+  });
+
+  return mergedCategories;
+}
+
 export function PortfolioProvider({ children }) {
   const [data, setData] = useState(initialPortfolioData);
   const [storageError, setStorageError] = useState('');
@@ -41,7 +64,11 @@ export function PortfolioProvider({ children }) {
       try {
         const content = await fetchPublicPortfolio();
         if (active && content && typeof content === 'object' && !Array.isArray(content)) {
-          setData(updateLegacyImageUrls({ ...initialPortfolioData, ...content }));
+          const mergedContent = { ...initialPortfolioData, ...content };
+          if (Array.isArray(content.skills)) {
+            mergedContent.skills = mergeSkillCategories(initialPortfolioData.skills, content.skills);
+          }
+          setData(updateLegacyImageUrls(mergedContent));
         }
       } catch (error) {
         if (active) {

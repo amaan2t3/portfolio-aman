@@ -32,8 +32,6 @@
 .skill-item-name { overflow: hidden; flex: 1; color: var(--text-primary); font-size: var(--type-body); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .skill-item-arrow { color: var(--palette-primary); font-size: 12px; opacity: 0; transform: translate(-2px, 2px); transition: opacity .2s ease, transform .2s ease; }
 .skill-item:hover .skill-item-arrow { opacity: 1; transform: translate(0, 0); }
-.skill-category-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 20px; color: var(--text-secondary); font-size: 9px; font-weight: 600; letter-spacing: .02em; }
-.skill-category-footer-mark { color: var(--palette-primary); font-size: 14px; }
 
 @media (max-width: 900px) {
   .skills-heading { grid-template-columns: 1fr auto; }

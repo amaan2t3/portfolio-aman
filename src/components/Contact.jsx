@@ -79,7 +79,7 @@ const Contact = () => {
             </div>
 
             <div className="contact-form-panel">
-              <div className="contact-form-heading"><div><span>CONTACT FORM</span><h3>Send a message</h3></div><span className="contact-form-mark"><Send size={17} /></span></div>
+              <div className="contact-form-heading"><div><span>CONTACT FORM</span><h3>Send a message</h3></div> </div>
               <form onSubmit={handleSubmit} className="contact-form">
                 <div className="contact-field">
                   <label htmlFor="name">Your name</label>

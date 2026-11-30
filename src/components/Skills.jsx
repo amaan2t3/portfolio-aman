@@ -136,9 +136,6 @@ const Skills = () => {
                   <div className="skill-items-grid">
                     {category.skills.map((skill, i) => <SkillItem key={`${skill.name}-${i}`} skill={skill} />)}
                   </div>
-                  <footer className="skill-category-footer">
-                    <span>{String(category.skills.length).padStart(2, '0')} skills in this area</span><span className="skill-category-footer-mark">✳</span>
-                  </footer>
                 </motion.article>
               );
             })}
