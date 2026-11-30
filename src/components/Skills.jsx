@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Code, Monitor, Wrench } from 'lucide-react';
+import { Code, Database, Monitor, Server, Wrench } from 'lucide-react';
 import { usePortfolio } from '../context/usePortfolio';
 import './Skills.css';
 
@@ -14,6 +14,7 @@ const SkillItem = ({ skill }) => (
         alt={skill.name}
         loading="lazy"
         decoding="async"
+        onError={(event) => { event.currentTarget.hidden = true; }}
         className={`skill-icon-image ${skill.invert ? 'is-inverted' : ''}`}
       />
     </div>
@@ -22,9 +23,76 @@ const SkillItem = ({ skill }) => (
   </motion.div>
 );
 
+const skillGroups = [
+  {
+    key: 'languages',
+    title: 'Programming languages',
+    description: 'Syntax and core fundamentals',
+    icon: Code,
+    matches: ['javascript', 'c++', 'cpp'],
+  },
+  {
+    key: 'frontend',
+    title: 'Front-end',
+    description: 'Interfaces and experiences',
+    icon: Monitor,
+    matches: ['html', 'css', 'javascript', 'tailwind', 'react', 'redux', 'material ui', 'Typescript'],
+  },
+  {
+    key: 'backend',
+    title: 'Back-end',
+    description: 'APIs and application logic',
+    icon: Server,
+    matches: ['node', 'express', 'rest api', 'authentication', 'authorization', 'api integration', 'server-side'],
+  },
+  {
+    key: 'database',
+    title: 'Databases',
+    description: 'Data models and storage',
+    icon: Database,
+    matches: ['mongodb', 'mongoose', 'supabase', 'appwrite', 'neon', 'mysql', 'postgresql', 'postgres', 'sql'],
+    excludes: ['compass'],
+  },
+  {
+    key: 'deployment',
+    title: 'Deployment & hosting',
+    description: 'Shipping and hosted services',
+    icon: Server,
+    matches: ['vercel', 'railway', 'render', 'netlify'],
+  },
+  {
+    key: 'development-tools',
+    title: 'Development tools',
+    description: 'Everyday development workflow',
+    icon: Wrench,
+    matches: ['git', 'github', 'vscode', 'visual studio code', 'chatgpt', 'chrome', 'devtools', 'postman', 'ubuntu', 'compass', 'npm'],
+  },
+];
+
+const organizeSkills = (categories) => {
+  const allSkills = categories.flatMap((category) => category.skills || []);
+  const used = new Set();
+
+  return skillGroups.map((group) => ({
+    ...group,
+    skills: allSkills.filter((skill) => {
+      const name = skill.name.toLowerCase();
+      const matchesGroup = group.matches.some((match) => name.includes(match))
+        && !(group.excludes || []).some((match) => name.includes(match));
+      if (!matchesGroup || used.has(skill.name)) return false;
+      used.add(skill.name);
+      return true;
+    }),
+  })).map((group) => ({
+    ...group,
+    skills: group.skills.length ? group.skills : categories.find((category) => category.title.toLowerCase().includes(group.key))?.skills || [],
+  }));
+};
+
 const Skills = () => {
   const { data: { skills: categories } } = usePortfolio();
-  const icons = { monitor: Monitor, code: Code, tools: Wrench };
+  const organizedCategories = organizeSkills(categories);
+  const totalSkills = organizedCategories.reduce((total, category) => total + category.skills.length, 0);
 
   return (
     <section id="skills" className="skills-section py-24 scroll-mt-0 relative overflow-hidden transition-colors duration-300">
@@ -39,13 +107,13 @@ const Skills = () => {
         >
           <div className="skills-heading">
             <div><span className="skills-kicker">Capabilities / Toolkit</span><h2 className="fluid-h2">Technical skills<span>.</span></h2></div>
-            <p>The tools I use to turn ideas into reliable, intuitive digital products.</p>
-            <span className="skills-category-count">{String(categories.length).padStart(2, '0')} <span>focus areas</span></span>
+            <p>A practical stack for building reliable, intuitive digital products from interface to database.</p>
+            <span className="skills-category-count">{String(totalSkills).padStart(2, '0')} <span>technologies</span></span>
           </div>
 
           <div className="skills-grid">
-            {categories.map((category, idx) => {
-              const CategoryIcon = icons[category.icon] || Code;
+            {organizedCategories.map((category, idx) => {
+              const CategoryIcon = category.icon || Code;
               return (
                 <motion.article
                   key={category.title}
@@ -58,8 +126,9 @@ const Skills = () => {
                   <header className="skill-category-header">
                     <span className="skill-category-icon"><CategoryIcon size={20} /></span>
                     <div className="skill-category-heading">
-                      <span className="skill-category-index">0{idx + 1} / AREA</span>
+                      <span className="skill-category-index">{String(idx + 1).padStart(2, '0')} / AREA</span>
                       <h3>{category.title}</h3>
+                      <p>{category.description}</p>
                     </div>
                     <span className="skill-category-total">{String(category.skills.length).padStart(2, '0')}</span>
                   </header>
@@ -68,7 +137,7 @@ const Skills = () => {
                     {category.skills.map((skill, i) => <SkillItem key={`${skill.name}-${i}`} skill={skill} />)}
                   </div>
                   <footer className="skill-category-footer">
-                    <span>TOOLS & TECHNOLOGIES</span><span className="skill-category-footer-mark">✳</span>
+                    <span>{String(category.skills.length).padStart(2, '0')} skills in this area</span><span className="skill-category-footer-mark">✳</span>
                   </footer>
                 </motion.article>
               );
