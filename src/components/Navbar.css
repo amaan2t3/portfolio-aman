@@ -2,7 +2,8 @@
 .portfolio-nav-inner { display: flex; width: min(1120px, 100%); min-height: 72px; align-items: center; justify-content: space-between; gap: 24px; margin: 0 auto; padding: 0 34px; }
 .portfolio-nav-identity, .portfolio-nav-right, .portfolio-nav-links { display: flex; align-items: center; }
 .portfolio-nav-identity { gap: 22px; }
-.portfolio-brand { color: var(--text-primary); font-family: var(--font-family-serif); font-size: 27px; text-decoration: none; }
+.portfolio-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--text-primary); font-family: var(--font-family-serif); font-size: 27px; text-decoration: none; }
+.portfolio-brand img { width: 27px; height: 27px; border-radius: 8px; }
 .portfolio-brand span { color: var(--palette-primary); }
 .portfolio-nav-time { color: var(--text-secondary); font-family: var(--font-family-mono); font-size: 11px; }
 .portfolio-nav-right { gap: 20px; }

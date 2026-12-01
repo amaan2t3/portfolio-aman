@@ -46,7 +46,7 @@ const Navbar = () => {
     <header className={`portfolio-nav ${scrolled ? 'is-scrolled' : ''}`}>
       <div className="portfolio-nav-inner">
         <div className="portfolio-nav-identity">
-          <NavLink to="/" className="portfolio-brand">{profile.brand}<span>.</span></NavLink>
+          <NavLink to="/" className="portfolio-brand"><img src="/favicon.svg" alt="" aria-hidden="true" />{profile.brand}<span>.</span></NavLink>
           <span className="portfolio-nav-time">{city} — {time}</span>
         </div>
         <div className="portfolio-nav-right">

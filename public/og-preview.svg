@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f7f5ef"/>
+  <circle cx="1020" cy="80" r="260" fill="#e9eee7"/>
+  <path d="M0 560C270 490 460 685 760 585s400-75 440-60v105H0Z" fill="#e9eee7"/>
+  <rect x="780" y="88" width="330" height="440" rx="6" fill="#fffdf8" transform="rotate(4 945 308)"/>
+  <rect x="800" y="108" width="290" height="360" rx="2" fill="#d8dfd3" transform="rotate(4 945 288)"/>
+  <text x="92" y="114" fill="#26734d" font-family="Arial,sans-serif" font-size="20" font-weight="700" letter-spacing="4">AMAANULLAH IBRAHIM</text>
+  <path d="M92 148h52" stroke="#26734d" stroke-width="2"/>
+  <text x="88" y="248" fill="#242923" font-family="Georgia,serif" font-size="66">I build things</text>
+  <text x="88" y="322" fill="#242923" font-family="Georgia,serif" font-size="66">for the web —</text>
+  <text x="88" y="396" fill="#26734d" font-family="Georgia,serif" font-size="66" font-style="italic">front to back.</text>
+  <text x="92" y="474" fill="#657066" font-family="Arial,sans-serif" font-size="21">Full-stack developer · React · Node · MongoDB</text>
+  <rect x="92" y="524" width="38" height="38" rx="11" fill="#26734d"/>
+  <path d="M117 532c-13 1-20 6-20 15 0 5 3 8 7 8 10 0 14-11 13-23Z" fill="#fffdf8"/>
+  <path d="M98 562c3-8 8-14 16-19" fill="none" stroke="#e8f2eb" stroke-linecap="round" stroke-width="2"/>
+</svg>
