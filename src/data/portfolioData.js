@@ -23,7 +23,38 @@ import profileImage from '../assets/optimized/aman.webp';
 
 const icon = (name) => `https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/${name}`;
 
+export const PORTFOLIO_SECTIONS = [
+  { id: 'hero', label: 'Introduction' },
+  { id: 'about', label: 'About' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'education', label: 'Education' },
+  { id: 'certificates', label: 'Certificates' },
+  { id: 'contact', label: 'Contact' },
+];
+
+export function normalizeSectionSettings(settings) {
+  const defaults = PORTFOLIO_SECTIONS.map(({ id }) => ({ id, enabled: true }));
+  if (!Array.isArray(settings)) return defaults;
+
+  const knownIds = new Set(PORTFOLIO_SECTIONS.map(({ id }) => id));
+  const seenIds = new Set();
+  const normalized = settings.reduce((result, section) => {
+    if (!section || !knownIds.has(section.id) || seenIds.has(section.id)) return result;
+    seenIds.add(section.id);
+    result.push({ id: section.id, enabled: section.enabled !== false });
+    return result;
+  }, []);
+
+  defaults.forEach((section) => {
+    if (!seenIds.has(section.id)) normalized.push(section);
+  });
+  return normalized;
+}
+
 export const initialPortfolioData = {
+  sectionSettings: normalizeSectionSettings(),
   profile: {
     name: 'Amanullah Ibrahim',
     brand: 'Amaan',

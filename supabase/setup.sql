@@ -3,10 +3,18 @@ create table if not exists public.portfolio_content (
   content jsonb not null check (jsonb_typeof(content) = 'object')
 );
 
+create table if not exists public.portfolio_drafts (
+  id integer primary key check (id = 1),
+  content jsonb not null check (jsonb_typeof(content) = 'object')
+);
+
 alter table public.portfolio_content enable row level security;
+alter table public.portfolio_drafts enable row level security;
 
 revoke all on public.portfolio_content from anon, authenticated;
+revoke all on public.portfolio_drafts from anon, authenticated;
 grant select on public.portfolio_content to anon, authenticated;
+grant all on public.portfolio_drafts to service_role;
 
 drop policy if exists "Portfolio content is publicly readable" on public.portfolio_content;
 create policy "Portfolio content is publicly readable"

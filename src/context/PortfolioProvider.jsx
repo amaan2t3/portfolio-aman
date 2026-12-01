@@ -28,33 +28,12 @@ function updateLegacyImageUrls(value) {
   return value;
 }
 
-function mergeSkillCategories(defaultSkills, savedSkills) {
-  const mergedCategories = savedSkills.map((savedCategory) => ({
-    ...savedCategory,
-    skills: Array.isArray(savedCategory.skills) ? [...savedCategory.skills] : [],
-  }));
-
-  defaultSkills.forEach((defaultCategory) => {
-    const savedCategory = mergedCategories.find((category) => category.title === defaultCategory.title);
-
-    if (!savedCategory) {
-      mergedCategories.push(defaultCategory);
-      return;
-    }
-
-    const savedSkillNames = new Set(savedCategory.skills.map((skill) => skill.name));
-    savedCategory.skills.push(
-      ...defaultCategory.skills.filter((skill) => !savedSkillNames.has(skill.name)),
-    );
-  });
-
-  return mergedCategories;
-}
-
 export function PortfolioProvider({ children }) {
   const [data, setData] = useState(initialPortfolioData);
+  const [adminData, setAdminData] = useState(initialPortfolioData);
   const [storageError, setStorageError] = useState('');
   const [contentLoading, setContentLoading] = useState(isSupabaseConfigured);
+  const [adminContentLoading, setAdminContentLoading] = useState(true);
 
   useEffect(() => {
     if (!isSupabaseConfigured) return undefined;
@@ -64,11 +43,7 @@ export function PortfolioProvider({ children }) {
       try {
         const content = await fetchPublicPortfolio();
         if (active && content && typeof content === 'object' && !Array.isArray(content)) {
-          const mergedContent = { ...initialPortfolioData, ...content };
-          if (Array.isArray(content.skills)) {
-            mergedContent.skills = mergeSkillCategories(initialPortfolioData.skills, content.skills);
-          }
-          setData(updateLegacyImageUrls(mergedContent));
+          setData(updateLegacyImageUrls({ ...initialPortfolioData, ...content }));
         }
       } catch (error) {
         if (active) {
@@ -84,7 +59,27 @@ export function PortfolioProvider({ children }) {
     return () => { active = false; };
   }, []);
 
-  const saveContent = useCallback(async (nextData) => {
+  const loadAdminDraft = useCallback(async () => {
+    setAdminContentLoading(true);
+    try {
+      const response = await fetch('/api/portfolio', { credentials: 'same-origin' });
+      const result = await readApiJson(response);
+      if (!response.ok) throw new Error(result.error || 'Unable to load portfolio draft.');
+      const content = result.content;
+      const nextData = content && typeof content === 'object' && !Array.isArray(content)
+        ? { ...initialPortfolioData, ...content }
+        : initialPortfolioData;
+      setAdminData(updateLegacyImageUrls(nextData));
+      setStorageError('');
+    } catch (error) {
+      setStorageError(`Could not load saved portfolio draft: ${error.message}`);
+      throw error;
+    } finally {
+      setAdminContentLoading(false);
+    }
+  }, []);
+
+  const saveDraft = useCallback(async (nextData) => {
     const response = await fetch('/api/portfolio', {
       method: 'PUT',
       credentials: 'same-origin',
@@ -94,28 +89,47 @@ export function PortfolioProvider({ children }) {
 
     const result = await readApiJson(response);
     if (!response.ok) {
-      const error = new Error(result.error || 'Unable to save portfolio content.');
+      const error = new Error(result.error || 'Unable to save portfolio draft.');
       setStorageError(error.message);
       throw error;
     }
 
-    setData(nextData);
+    setAdminData(nextData);
     setStorageError('');
   }, []);
 
   const updateSection = useCallback((section, sectionValue) => {
-    return saveContent({ ...data, [section]: sectionValue });
-  }, [data, saveContent]);
+    return saveDraft({ ...adminData, [section]: sectionValue });
+  }, [adminData, saveDraft]);
 
-  const resetPortfolio = useCallback(() => saveContent(initialPortfolioData), [saveContent]);
+  const resetPortfolio = useCallback(() => saveDraft(initialPortfolioData), [saveDraft]);
+
+  const publishPortfolio = useCallback(async () => {
+    const response = await fetch('/api/portfolio/publish', {
+      method: 'POST',
+      credentials: 'same-origin',
+    });
+    const result = await readApiJson(response);
+    if (!response.ok) {
+      const error = new Error(result.error || 'Unable to publish portfolio content.');
+      setStorageError(error.message);
+      throw error;
+    }
+    setData(adminData);
+    setStorageError('');
+  }, [adminData]);
 
   const value = useMemo(() => ({
     data,
+    adminData,
     storageError,
     contentLoading,
+    adminContentLoading,
+    loadAdminDraft,
     updateSection,
     resetPortfolio,
-  }), [data, storageError, contentLoading, updateSection, resetPortfolio]);
+    publishPortfolio,
+  }), [data, adminData, storageError, contentLoading, adminContentLoading, loadAdminDraft, updateSection, resetPortfolio, publishPortfolio]);
 
   return <PortfolioContext.Provider value={value}>{children}</PortfolioContext.Provider>;
 }

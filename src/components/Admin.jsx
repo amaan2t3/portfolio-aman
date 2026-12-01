@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowLeft, BriefcaseBusiness, Check, ChevronRight, GraduationCap, LayoutDashboard,
+  ArrowDown, ArrowLeft, ArrowUp, BriefcaseBusiness, Check, ChevronRight, Eye, EyeOff, GraduationCap, LayoutDashboard, PanelsTopLeft, Pencil, Send,
   LogOut, Mail, Plus, RotateCcw, Save, ShieldCheck, Sparkles, Trash2, UserRound,
   Wrench, FolderKanban, Award, LoaderCircle,
 } from 'lucide-react';
 import { usePortfolio } from '../context/usePortfolio';
+import { normalizeSectionSettings, PORTFOLIO_SECTIONS } from '../data/portfolioData';
 import { readApiJson } from '../lib/api';
 import './Admin.css';
 
 const SECTIONS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { id: 'sections', label: 'Page sections', icon: PanelsTopLeft },
   { id: 'profile', label: 'Profile & hero', icon: UserRound },
   { id: 'about', label: 'About me', icon: Sparkles },
   { id: 'skills', label: 'Skills', icon: Wrench },
@@ -231,7 +233,7 @@ function RecordForm({ fields, initialValue, onSave, onCancel }) {
       </div>
       {error && <p className="admin-error" role="alert">{error}</p>}
       <div className="admin-form-actions">
-        <button className="admin-button admin-button-primary" type="submit"><Save size={16} /> Save changes</button>
+        <button className="admin-button admin-button-primary" type="submit"><Save size={16} /> Save draft</button>
         {onCancel && <button className="admin-button admin-button-quiet" type="button" onClick={onCancel}>Cancel</button>}
       </div>
     </form>
@@ -432,8 +434,73 @@ function SkillsEditor({ categories, onChange }) {
             <button type="button" className="admin-button admin-button-quiet" onClick={() => setSkills([...skills, { name: '', icon: '', invert: false }])}><Plus size={15} /> Add skill</button>
           </div>
         </div>
-        <div className="admin-form-actions"><button className="admin-button admin-button-primary" type="submit"><Save size={16} /> Save category</button></div>
+        <div className="admin-form-actions"><button className="admin-button admin-button-primary" type="submit"><Save size={16} /> Save draft</button></div>
       </form>
+    </div>
+  );
+}
+
+function SectionManager({ value, onChange, onEditContent }) {
+  const settings = normalizeSectionSettings(value);
+  const activeSections = settings.filter(({ enabled }) => enabled);
+  const hiddenSections = settings.filter(({ enabled }) => !enabled);
+  const sectionLabel = (id) => PORTFOLIO_SECTIONS.find((section) => section.id === id)?.label || id;
+
+  const reorder = (sectionId, direction) => {
+    const reordered = [...activeSections];
+    const index = reordered.findIndex((section) => section.id === sectionId);
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= reordered.length) return;
+    [reordered[index], reordered[targetIndex]] = [reordered[targetIndex], reordered[index]];
+    onChange([...reordered, ...hiddenSections]);
+  };
+
+  const hideSection = (sectionId) => {
+    onChange([
+      ...activeSections.filter((section) => section.id !== sectionId),
+      ...hiddenSections,
+      { id: sectionId, enabled: false },
+    ]);
+  };
+
+  const restoreSection = (sectionId) => {
+    onChange([
+      ...activeSections,
+      { id: sectionId, enabled: true },
+      ...hiddenSections.filter((section) => section.id !== sectionId),
+    ]);
+  };
+
+  return (
+    <div className="admin-panel admin-section-manager">
+      <div className="admin-panel-heading">
+        <div><span className="admin-eyebrow">PUBLIC PAGE</span><h2>Manage sections</h2><p>Reorder sections, hide them from the site, or add hidden sections back. Their content remains in its editor.</p></div>
+        <span className="admin-total-pill">{activeSections.length} visible</span>
+      </div>
+      <div className="admin-section-control-list">
+        {activeSections.map((section, index) => (
+          <article className="admin-section-control-row" key={section.id}>
+            <span className="admin-section-control-index">{String(index + 1).padStart(2, '0')}</span>
+            <div className="admin-section-control-copy"><h3>{sectionLabel(section.id)}</h3><span>Visible on the public site</span></div>
+            <div className="admin-section-control-actions">
+              <button type="button" className="admin-icon-button" aria-label={`Move ${sectionLabel(section.id)} up`} disabled={index === 0} onClick={() => reorder(section.id, -1)}><ArrowUp size={16} /></button>
+              <button type="button" className="admin-icon-button" aria-label={`Move ${sectionLabel(section.id)} down`} disabled={index === activeSections.length - 1} onClick={() => reorder(section.id, 1)}><ArrowDown size={16} /></button>
+              <button type="button" className="admin-button admin-button-quiet" onClick={() => onEditContent(section.id)}><Pencil size={14} /> Edit content</button>
+              <button type="button" className="admin-button admin-button-quiet" onClick={() => hideSection(section.id)}><EyeOff size={14} /> Remove</button>
+            </div>
+          </article>
+        ))}
+      </div>
+      {hiddenSections.length > 0 && (
+        <div className="admin-section-available">
+          <div className="admin-section-available-heading"><h3>Hidden sections</h3><span>Adding a section keeps its saved content.</span></div>
+          <div className="admin-section-available-list">
+            {hiddenSections.map((section) => (
+              <button type="button" className="admin-button admin-button-quiet" key={section.id} onClick={() => restoreSection(section.id)}><Eye size={14} /> Add {sectionLabel(section.id)}</button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -557,16 +624,38 @@ function Admin() {
 }
 
 function AdminDashboard({ session, onSignedOut }) {
-  const { data, storageError, contentLoading, updateSection, resetPortfolio } = usePortfolio();
+  const { adminData: data, storageError, adminContentLoading, loadAdminDraft, updateSection, resetPortfolio, publishPortfolio } = usePortfolio();
   const [activeSection, setActiveSection] = useState('overview');
   const [actionError, setActionError] = useState('');
+  const [publishStatus, setPublishStatus] = useState('');
+  const [isPublishing, setIsPublishing] = useState(false);
   const selectedSection = SECTIONS.find((section) => section.id === activeSection);
   const totalItems = useMemo(() => ['skills', 'experience', 'projects', 'education', 'certificates'].reduce(
     (total, section) => total + (data[section] || []).length,
     0,
   ), [data]);
 
-  const saveSection = (section, value) => updateSection(section, value);
+  useEffect(() => {
+    void loadAdminDraft().catch(() => {});
+  }, [loadAdminDraft]);
+
+  const saveSection = async (section, value) => {
+    await updateSection(section, value);
+    setPublishStatus('Draft saved. Public site unchanged.');
+  };
+
+  const handlePublish = async () => {
+    setIsPublishing(true);
+    setActionError('');
+    try {
+      await publishPortfolio();
+      setPublishStatus('Published to the public site.');
+    } catch (error) {
+      setActionError(`Could not publish changes: ${error.message}`);
+    } finally {
+      setIsPublishing(false);
+    }
+  };
 
   const handleSignOut = async () => {
     try {
@@ -582,6 +671,7 @@ function AdminDashboard({ session, onSignedOut }) {
     if (!window.confirm('Restore all original portfolio content? This replaces your saved changes.')) return;
     try {
       await resetPortfolio();
+      setPublishStatus('Original content saved as a draft. Public site unchanged.');
       setActionError('');
     } catch (error) {
       setActionError(`Could not restore original content: ${error.message}`);
@@ -602,7 +692,7 @@ function AdminDashboard({ session, onSignedOut }) {
         </nav>
         <div className="admin-sidebar-bottom">
           <Link to="/" className="admin-back-link"><ArrowLeft size={16} /> View portfolio</Link>
-          <p>Changes save to Supabase.</p>
+          <p>Drafts save privately until published.</p>
         </div>
       </aside>
 
@@ -610,7 +700,10 @@ function AdminDashboard({ session, onSignedOut }) {
         <header className="admin-topbar">
           <div><span className="admin-eyebrow">PORTFOLIO MANAGEMENT</span><h1>{selectedSection.label}</h1></div>
           <div className="admin-topbar-right">
-            <span className="admin-save-status"><span className="admin-status-dot" /> Supabase secured</span>
+            <span className="admin-save-status"><span className="admin-status-dot" /> Draft mode</span>
+            <button type="button" className="admin-button admin-button-primary" onClick={handlePublish} disabled={isPublishing || adminContentLoading}>
+              <Send size={15} /> {isPublishing ? 'Publishing…' : 'Publish changes'}
+            </button>
             <span className="admin-user-email">{session.email}</span>
             <button type="button" className="admin-button admin-button-quiet admin-signout-button" onClick={handleSignOut}><LogOut size={15} /> Sign out</button>
             <Link to="/" className="admin-button admin-button-quiet admin-view-button"><ArrowLeft size={15} /> View site</Link>
@@ -619,13 +712,14 @@ function AdminDashboard({ session, onSignedOut }) {
 
         {actionError && <div className="admin-alert" role="alert">{actionError}</div>}
         {storageError && <div className="admin-alert" role="alert">{storageError}</div>}
+        {publishStatus && <div className="admin-publish-status" role="status">{publishStatus}</div>}
 
-        {contentLoading ? (
+        {adminContentLoading ? (
           <div className="admin-auth-loading"><LoaderCircle className="admin-spinner" size={22} /> Loading saved portfolio content…</div>
         ) : activeSection === 'overview' ? (
           <>
             <section className="admin-welcome">
-              <div><span className="admin-eyebrow">YOUR CONTENT, ONE PLACE</span><h2>Welcome back, {data.profile.name.split(' ')[0]}.</h2><p>Keep your portfolio up to date. Changes appear on the public pages as soon as they are saved.</p></div>
+              <div><span className="admin-eyebrow">YOUR CONTENT, ONE PLACE</span><h2>Welcome back, {data.profile.name.split(' ')[0]}.</h2><p>Saved edits stay private until you publish them.</p></div>
               <div className="admin-welcome-art"><div className="admin-art-ring" /><Sparkles size={30} /></div>
             </section>
             <section className="admin-stats-grid" aria-label="Portfolio content totals">
@@ -654,6 +748,13 @@ function AdminDashboard({ session, onSignedOut }) {
                 <div className="admin-panel-heading"><div><span className="admin-eyebrow">HERO & NAVIGATION</span><h2>Profile information</h2><p>Personal details used in your homepage and site navigation.</p></div></div>
                 <RecordForm key="profile" fields={PROFILE_FIELDS} initialValue={data.profile} onSave={(value) => saveSection('profile', value)} />
               </div>
+            )}
+            {activeSection === 'sections' && (
+              <SectionManager
+                value={data.sectionSettings}
+                onChange={(value) => saveSection('sectionSettings', value)}
+                onEditContent={(sectionId) => setActiveSection(sectionId === 'hero' ? 'profile' : sectionId)}
+              />
             )}
             {activeSection === 'about' && (
               <div className="admin-panel">
