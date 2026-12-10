@@ -36,3 +36,21 @@
   .education-card-media { aspect-ratio: 2.1; }
 }
 @media (prefers-reduced-motion: reduce) { .education-card, .education-card-media > img { transition: none; } }
+
+.education-section { background: transparent; }
+.education-current { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(30px, 6vw, 82px); padding: 2px 0 42px; border-bottom: 1px solid var(--border-color); }
+.education-current-image { position: relative; min-height: 255px; overflow: hidden; background: var(--palette-soft-green); }
+.education-current-image img { display: block; width: 100%; height: 100%; min-height: 255px; object-fit: cover; filter: saturate(.72); }
+.education-current-image > span { position: absolute; right: 12px; bottom: 12px; padding: 6px 8px; color: var(--text-primary); background: var(--bg-primary); font-family: var(--font-family-mono); font-size: 11px; }
+.education-current-copy > span, .education-earlier-label { color: var(--palette-primary); font-family: var(--font-family-mono); font-size: 11px; }
+.education-current-copy h3 { max-width: 430px; margin: 15px 0 5px; color: var(--text-primary); font-family: var(--font-family-serif); font-size: 38px; font-weight: 400; line-height: 1; }
+.education-current-copy p { margin: 0; color: var(--text-primary); font-size: 15px; }
+.education-current-copy small { display: block; max-width: 370px; margin-top: 21px; color: var(--text-secondary); font-size: 14px; line-height: 1.7; }
+.education-earlier { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; margin-top: 25px; }
+.education-earlier > div { border-top: 1px solid var(--border-color); }
+.education-earlier article { display: grid; grid-template-columns: 110px minmax(0, 1fr) 18px; align-items: center; gap: 15px; padding: 14px 0; border-bottom: 1px solid var(--border-color); }
+.education-earlier article > span { color: var(--text-secondary); font-family: var(--font-family-mono); font-size: 11px; }
+.education-earlier article h4 { margin: 0; color: var(--text-primary); font-family: var(--font-family-serif); font-size: 20px; font-weight: 400; }
+.education-earlier article p { margin: 3px 0 0; color: var(--text-secondary); font-size: 13px; }
+.education-earlier article > svg { color: var(--palette-primary); }
+@media (max-width: 620px) { .education-current { grid-template-columns: 1fr; gap: 21px; } .education-current-image, .education-current-image img { min-height: 200px; max-height: 240px; } .education-current-copy h3 { font-size: 33px; } .education-earlier { grid-template-columns: 1fr; gap: 13px; } .education-earlier article { grid-template-columns: 76px minmax(0, 1fr) 18px; gap: 10px; } }

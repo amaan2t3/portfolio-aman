@@ -23,7 +23,38 @@ import profileImage from '../assets/optimized/aman.webp';
 
 const icon = (name) => `https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/${name}`;
 
+export const PORTFOLIO_SECTIONS = [
+  { id: 'hero', label: 'Introduction' },
+  { id: 'about', label: 'About' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'education', label: 'Education' },
+  { id: 'certificates', label: 'Certificates' },
+  { id: 'contact', label: 'Contact' },
+];
+
+export function normalizeSectionSettings(settings) {
+  const defaults = PORTFOLIO_SECTIONS.map(({ id }) => ({ id, enabled: true }));
+  if (!Array.isArray(settings)) return defaults;
+
+  const knownIds = new Set(PORTFOLIO_SECTIONS.map(({ id }) => id));
+  const seenIds = new Set();
+  const normalized = settings.reduce((result, section) => {
+    if (!section || !knownIds.has(section.id) || seenIds.has(section.id)) return result;
+    seenIds.add(section.id);
+    result.push({ id: section.id, enabled: section.enabled !== false });
+    return result;
+  }, []);
+
+  defaults.forEach((section) => {
+    if (!seenIds.has(section.id)) normalized.push(section);
+  });
+  return normalized;
+}
+
 export const initialPortfolioData = {
+  sectionSettings: normalizeSectionSettings(),
   profile: {
     name: 'Amanullah Ibrahim',
     brand: 'Amaan',
@@ -60,12 +91,27 @@ export const initialPortfolioData = {
       ],
     },
     {
+      title: 'Programming Languages',
+      icon: 'code',
+      skills: [
+        { name: 'C++ (Programming Fundamentals)', icon: icon('cplusplus/cplusplus-original.svg') },
+      ],
+    },
+    {
       title: 'Back-End & Version Control',
       icon: 'code',
       skills: [
         { name: 'Express JS', icon: icon('express/express-original.svg'), invert: true },
+        { name: 'REST APIs', icon: icon('express/express-original.svg'), invert: true },
+        { name: 'Authentication & Authorization Fundamentals', icon: icon('express/express-original.svg'), invert: true },
+        { name: 'API Integration', icon: icon('express/express-original.svg'), invert: true },
+        { name: 'Server-side Development', icon: icon('nodejs/nodejs-original.svg') },
         { name: 'MongoDB', icon: icon('mongodb/mongodb-original.svg') },
         { name: 'Mongoose', icon: icon('mongoose/mongoose-original.svg') },
+        { name: 'PostgreSQL (Fundamentals)', icon: icon('postgresql/postgresql-original.svg') },
+        { name: 'Supabase', icon: icon('supabase/supabase-original.svg') },
+        { name: 'Appwrite', icon: icon('appwrite/appwrite-original.svg') },
+        { name: 'Neon', icon: 'https://cdn.simpleicons.org/neon/00E599' },
         { name: 'Git', icon: icon('git/git-original.svg') },
         { name: 'GitHub', icon: icon('github/github-original.svg'), invert: true },
       ],
@@ -74,12 +120,17 @@ export const initialPortfolioData = {
       title: 'Tools & Platforms',
       icon: 'tools',
       skills: [
-        { name: 'VS Code', icon: icon('vscode/vscode-original.svg') },
+        { name: 'Visual Studio Code', icon: icon('vscode/vscode-original.svg') },
         { name: 'ChatGPT', icon: 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg' },
-        { name: 'Chrome', icon: icon('chrome/chrome-original.svg') },
+        { name: 'Chrome DevTools', icon: icon('chrome/chrome-original.svg') },
         { name: 'MongoDB Compass', icon: 'https://img.icons8.com/color/144/mongodb.png' },
         { name: 'Postman', icon: icon('postman/postman-original.svg') },
-        { name: 'Ubuntu', icon: 'https://img.icons8.com/color/144/ubuntu--v1.png' },
+        { name: 'Linux (Ubuntu)', icon: 'https://img.icons8.com/color/144/ubuntu--v1.png' },
+        { name: 'npm', icon: icon('npm/npm-original-wordmark.svg') },
+        { name: 'Vercel', icon: 'https://cdn.simpleicons.org/vercel', invert: true },
+        { name: 'Railway', icon: 'https://cdn.simpleicons.org/railway', invert: true },
+        { name: 'Render', icon: 'https://cdn.simpleicons.org/render', invert: true },
+        { name: 'Netlify', icon: 'https://cdn.simpleicons.org/netlify', invert: true },
       ],
     },
   ],

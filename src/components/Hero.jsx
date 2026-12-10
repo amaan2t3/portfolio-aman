@@ -1,60 +1,42 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowUpRight, CheckCircle2, FileDown, Mail } from 'lucide-react';
-import { FaGithub, FaLinkedin } from 'react-icons/fa';
+import { ArrowDownRight, ArrowUpRight, FileDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { trackButtonClick, trackSocialClick, trackContactInitiate } from '../utils/analytics';
+import { trackButtonClick } from '../utils/analytics';
 import { usePortfolio } from '../context/usePortfolio';
 import './Hero.css';
 
 const Hero = () => {
   const { data } = usePortfolio();
   const { profile, contact } = data;
-  const roles = useMemo(() => profile.roles.length ? profile.roles : ['Developer'], [profile.roles]);
-  const [roleIndex, setRoleIndex] = useState(0);
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const roleTimer = window.setInterval(() => {
-      setRoleIndex((current) => (current + 1) % roles.length);
-    }, 4500);
-    return () => window.clearInterval(roleTimer);
-  }, [roles.length]);
 
   return (
     <section className="hero-section" id="hero">
-      <div className="hero-content">
+      <div className="hero-content editorial-shell">
         <div className="hero-copy">
-          <div className="hero-kicker">
-            <span className="hero-kicker-mark"><CheckCircle2 size={15} /></span>
-            <span>Full-stack developer / Portfolio 2026</span>
+          <div className="hero-overline">
+            <span>Full-stack developer</span>
+            <span className="hero-overline-rule" />
+            <span>{contact.location.split(',').slice(-2, -1)[0]?.trim() || 'Rawalpindi'}, PK</span>
           </div>
 
           <h1 className="hero-title">
-            <span className="hero-title-strong">Building digital</span>
-            <span className="hero-title-serif">experiences that</span>
-            <span className="hero-title-accent">move people.</span>
+            <span>I build things</span>
+            <span>for the web —</span>
+            <span><em>front to back,</em></span>
+            <span>and sometimes</span>
+            <span>at 3 a.m.<i>.</i></span>
           </h1>
 
-          <p className="hero-intro">
-            I&apos;m <strong>{profile.name}</strong>, a <span key={roles[roleIndex]} className="hero-role">{roles[roleIndex]}</span>.
-            {' '}{profile.intro}
-          </p>
+          <p className="hero-intro">I&apos;m {profile.name}, a BSIT student who works across React, Node, and the bits in between. I like projects with a real place, a real problem, and someone waiting to use them.</p>
 
           <div className="hero-actions">
             <Link
               to="/projects"
-              onClick={() => trackButtonClick('hero_actions', 'View Projects')}
-              className="hero-primary-action"
+              onClick={() => trackButtonClick('hero_actions', 'Selected work')}
+              className="hero-work-link"
             >
-              Explore my work <ArrowUpRight size={17} />
+              See what I&apos;ve been making <ArrowDownRight size={16} />
             </Link>
-            <Link
-              to="/about"
-              onClick={() => trackButtonClick('hero_actions', 'About Me')}
-              className="hero-secondary-action"
-            >
-              About me
-            </Link>
+            <svg className="hero-arrow-doodle hand-doodle" viewBox="0 0 116 47" fill="none" aria-hidden="true"><path d="M4 13c31-13 65-10 91 5 5 3 8 7 11 12m0 0-13-3m13 3-2-13" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </div>
 
           <div className="hero-bottom">
@@ -65,45 +47,21 @@ const Hero = () => {
               onClick={() => trackButtonClick('hero_actions', 'Download Resume')}
               className="hero-resume-link"
             >
-              <FileDown size={15} /> Download resume
+              <FileDown size={14} /> Résumé, if you prefer PDFs
             </a>
-            <a href={`mailto:${contact.email}`} onClick={() => trackContactInitiate('Hero Email Link')} className="hero-email">
-              <Mail size={15} /> {contact.email}
-            </a>
-            <div className="hero-socials" aria-label="Social profiles">
-              <a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" onClick={() => trackSocialClick('GitHub')}><FaGithub /></a>
-              <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" onClick={() => trackSocialClick('LinkedIn')}><FaLinkedin /></a>
-            </div>
           </div>
         </div>
 
         <div className="hero-visual">
-          <div className="hero-portrait-backplate" />
-          <div className="hero-portrait-frame">
+          <figure className="hero-polaroid">
             <img src={data.about.image} alt={profile.name} fetchPriority="high" decoding="async" />
-            <div className="hero-portrait-shade" />
-            <div className="hero-portrait-caption">
-              <span>Based in</span>
-              <strong>{contact.location}</strong>
-            </div>
-          </div>
-          <div className="hero-profile-card">
-            <span className="hero-profile-card-icon"><CheckCircle2 size={17} /></span>
-            <div>
-              <strong>Thoughtful by design.</strong>
-              <span>Built for people, made to last.</span>
-            </div>
-          </div>
-          <div className="hero-photo-note">
-            <span>MY APPROACH</span>
-            <strong>Good ideas, carefully built.</strong>
-          </div>
+            <figcaption>{profile.name.split(' ')[0]}, between classes &amp; commits</figcaption>
+          </figure>
+          <span className="hero-photo-index">A STUDY IN PROGRESS · 2026</span>
         </div>
       </div>
 
-      <a className="hero-scroll-hint" href="#about" aria-label="Scroll to about section">
-        <span>Scroll to explore</span><ArrowDown size={15} />
-      </a>
+      <Link className="hero-scroll-hint" to="/about"><span>A little more about me</span><ArrowUpRight size={14} /></Link>
     </section>
   );
 };

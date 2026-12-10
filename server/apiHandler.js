@@ -157,6 +157,35 @@ export async function handleApiRequest(request, response) {
     return sendJson(response, 204, null);
   }
 
+  if (method === 'GET' && pathname === '/api/portfolio') {
+    if (!verifySessionToken(readCookie(request, sessionCookie))) {
+      return sendJson(response, 401, { error: 'Please sign in again to continue.' });
+    }
+    if (!supabase) return sendJson(response, 503, { error: 'Portfolio database is not configured on the server.' });
+
+    const { data: draft, error: draftError } = await supabase
+      .from('portfolio_drafts')
+      .select('content')
+      .eq('id', 1)
+      .maybeSingle();
+    if (draftError) {
+      console.error('Unable to load portfolio draft:', draftError.message);
+      return sendJson(response, 502, { error: 'Could not load the portfolio draft.' });
+    }
+    if (draft) return sendJson(response, 200, { content: draft.content });
+
+    const { data: published, error: publishedError } = await supabase
+      .from('portfolio_content')
+      .select('content')
+      .eq('id', 1)
+      .maybeSingle();
+    if (publishedError) {
+      console.error('Unable to load published portfolio content:', publishedError.message);
+      return sendJson(response, 502, { error: 'Could not load portfolio content.' });
+    }
+    return sendJson(response, 200, { content: published?.content ?? null });
+  }
+
   if (method === 'POST' && pathname === '/api/upload-image') {
     if (!verifySessionToken(readCookie(request, sessionCookie))) {
       return sendJson(response, 401, { error: 'Please sign in again to continue.' });
@@ -202,14 +231,41 @@ export async function handleApiRequest(request, response) {
     }
 
     const { error } = await supabase
-      .from('portfolio_content')
+      .from('portfolio_drafts')
       .upsert({ id: 1, content }, { onConflict: 'id' });
 
     if (error) {
-      console.error('Unable to save portfolio content:', error.message);
-      return sendJson(response, 502, { error: 'Could not save content to the portfolio database.' });
+      console.error('Unable to save portfolio draft:', error.message);
+      return sendJson(response, 502, { error: 'Could not save the portfolio draft.' });
     }
-    return sendJson(response, 200, { saved: true });
+    return sendJson(response, 200, { saved: true, published: false });
+  }
+
+  if (method === 'POST' && pathname === '/api/portfolio/publish') {
+    if (!verifySessionToken(readCookie(request, sessionCookie))) {
+      return sendJson(response, 401, { error: 'Please sign in again to continue.' });
+    }
+    if (!supabase) return sendJson(response, 503, { error: 'Portfolio database is not configured on the server.' });
+
+    const { data: draft, error: draftError } = await supabase
+      .from('portfolio_drafts')
+      .select('content')
+      .eq('id', 1)
+      .maybeSingle();
+    if (draftError) {
+      console.error('Unable to load portfolio draft for publishing:', draftError.message);
+      return sendJson(response, 502, { error: 'Could not load the portfolio draft.' });
+    }
+    if (!draft) return sendJson(response, 409, { error: 'Save a draft before publishing.' });
+
+    const { error } = await supabase
+      .from('portfolio_content')
+      .upsert({ id: 1, content: draft.content }, { onConflict: 'id' });
+    if (error) {
+      console.error('Unable to publish portfolio content:', error.message);
+      return sendJson(response, 502, { error: 'Could not publish portfolio content.' });
+    }
+    return sendJson(response, 200, { published: true });
   }
 
   return sendJson(response, 404, { error: 'API route not found.' });
