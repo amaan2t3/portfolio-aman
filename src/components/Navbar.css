@@ -1,11 +1,11 @@
 .portfolio-nav { position: sticky; z-index: 50; top: 0; border-bottom: 1px solid var(--border-color); background: var(--bg-primary); }
-.portfolio-nav-inner { display: flex; width: min(1120px, 100%); min-height: 72px; align-items: center; justify-content: space-between; gap: 24px; margin: 0 auto; padding: 0 34px; }
-.portfolio-nav-identity, .portfolio-nav-right, .portfolio-nav-links { display: flex; align-items: center; }
+.portfolio-nav-inner { display: flex; width: min(1120px, 100%); min-width: 0; min-height: 72px; align-items: center; justify-content: space-between; gap: 24px; margin: 0 auto; padding: 0 34px; }
+.portfolio-nav-identity, .portfolio-nav-right, .portfolio-nav-links { display: flex; min-width: 0; align-items: center; }
 .portfolio-nav-identity { gap: 22px; }
 .portfolio-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--text-primary); font-family: var(--font-family-serif); font-size: 27px; text-decoration: none; }
 .portfolio-brand img { width: 27px; height: 27px; border-radius: 8px; }
 .portfolio-brand span { color: var(--palette-primary); }
-.portfolio-nav-time { color: var(--text-secondary); font-family: var(--font-family-mono); font-size: 11px; }
+.portfolio-nav-time { overflow: hidden; color: var(--text-secondary); font-family: var(--font-family-mono); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .portfolio-nav-right { gap: 20px; }
 .portfolio-nav-links { gap: 19px; }
 .portfolio-nav-link { position: relative; padding: 8px 0; color: var(--text-primary); font-family: var(--font-family-mono); font-size: 12px; text-decoration: none; }
@@ -33,5 +33,16 @@
   .portfolio-mobile-menu { display: grid; width: 100%; gap: 0; padding: 4px 0 15px; border-top: 1px solid var(--border-color); }
   .portfolio-mobile-menu a { padding: 12px 0; border-bottom: 1px solid var(--border-color); color: var(--text-primary); font-family: var(--font-family-mono); font-size: 14px; text-decoration: none; }
   .portfolio-mobile-menu .portfolio-availability { display: inline-flex; padding-top: 14px; }
+}
+@media (max-width: 480px) {
+  .portfolio-nav-inner { gap: 10px; padding-inline: 16px; }
+  .portfolio-nav-identity { gap: 10px; }
+  .portfolio-brand { font-size: 24px; }
+  .portfolio-nav-time { max-width: 108px; font-size: 9px; }
+  .portfolio-nav-right { gap: 7px; }
+}
+@media (max-width: 360px) {
+  .portfolio-nav-time { display: none; }
+  .portfolio-nav-inner { padding-inline: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .portfolio-nav-link::after { transition: none; } }

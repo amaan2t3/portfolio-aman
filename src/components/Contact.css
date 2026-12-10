@@ -1,6 +1,6 @@
 .contact-section { min-height: 620px; background: var(--palette-soft-green); }
 .contact-close { max-width: 900px; margin-left: auto; }
-.contact-close h2 { margin: 0; color: var(--text-primary); font-family: var(--font-family-serif); font-size: clamp(66px, 10vw, 126px); font-weight: 400; line-height: .82; }
+.contact-close h2 { margin: 0; color: var(--text-primary); font-family: var(--font-family-serif); font-size: clamp(52px, 10vw, 126px); font-weight: 400; line-height: .82; }
 .contact-close h2 em { color: var(--palette-primary); font-weight: 400; }
 .contact-close > p { max-width: 430px; margin: 28px 0 24px; color: var(--text-secondary); font-size: 16px; line-height: 1.75; }
 .contact-email-link { display: inline-block; max-width: 100%; color: var(--text-primary); font-family: var(--font-family-serif); font-size: clamp(25px, 5vw, 52px); line-height: 1.15; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--border-color); text-decoration-thickness: 1px; text-underline-offset: 8px; transition: color .2s ease, text-decoration-color .2s ease; }
@@ -15,4 +15,4 @@
 .contact-social-row > span { margin-right: auto; color: var(--text-secondary); font-family: var(--font-family-mono); font-size: 12px; }
 .contact-social-row a { color: var(--text-primary); font-family: var(--font-family-mono); font-size: 12px; text-decoration: none; }
 .contact-social-row a:hover { color: var(--palette-primary); }
-@media (max-width: 600px) { .contact-section { min-height: 0; } .contact-close { margin-left: 0; } .contact-close h2 { font-size: 68px; } .contact-social-row { margin-top: 40px; } .contact-actions { align-items: flex-start; flex-direction: column; gap: 7px; } }
+@media (max-width: 600px) { .contact-section { min-height: 0; } .contact-close { margin-left: 0; } .contact-close h2 { font-size: clamp(52px, 17vw, 68px); } .contact-social-row { flex-wrap: wrap; gap: 12px 20px; margin-top: 40px; } .contact-social-row > span { width: 100%; margin-right: 0; } .contact-actions { align-items: flex-start; flex-direction: column; gap: 7px; } }

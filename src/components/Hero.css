@@ -1,5 +1,5 @@
 .hero-section { position: relative; min-height: 730px; overflow: hidden; border-bottom: 1px solid var(--border-color); }
-.hero-content { display: grid; min-height: 730px; grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr); align-items: center; gap: 34px; padding-top: 56px; padding-bottom: 70px; }
+.hero-content { display: grid; min-height: 730px; grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr); align-items: center; gap: 34px; padding-top: 56px; padding-bottom: 70px; }
 .hero-copy { position: relative; z-index: 2; max-width: 690px; }
 .hero-overline { display: flex; align-items: center; gap: 12px; margin-bottom: 27px; color: var(--text-secondary); font-family: var(--font-family-mono); font-size: 11px; text-transform: uppercase; }
 .hero-overline-rule { width: 34px; height: 1px; background: var(--palette-primary); }
@@ -37,15 +37,18 @@
   .hero-section, .hero-content { min-height: 0; }
   .hero-content { grid-template-columns: 1fr; gap: 36px; padding-top: 55px; padding-bottom: 94px; }
   .hero-overline { margin-bottom: 22px; }
-  .hero-title { font-size: var(--type-display-title); }
+  .hero-title { font-size: clamp(42px, 12.5vw, 58px); }
+  .hero-title > span { white-space: normal; }
   .hero-intro { max-width: 100%; margin-top: 21px; }
   .hero-arrow-doodle { left: 175px; }
-  .hero-visual { width: min(76%, 320px); justify-self: center; padding: 0 16px 16px 0; }
-  .hero-photo-index { right: -30px; bottom: 51px; }
+  .hero-visual { width: min(82%, 320px); justify-self: center; padding: 0 16px 16px 0; }
+  .hero-photo-index { right: -22px; bottom: 51px; }
   .hero-scroll-hint { right: 20px; bottom: 22px; }
 }
 @media (max-width: 380px) {
-  .hero-title { font-size: 43px; }
-  .hero-arrow-doodle { left: 145px; width: 70px; }
+  .hero-title { font-size: clamp(38px, 12vw, 43px); }
+  .hero-arrow-doodle { left: 132px; width: 70px; }
+  .hero-overline { gap: 8px; font-size: 9px; }
+  .hero-intro { font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { .hero-polaroid, .hero-work-link, .hero-scroll-hint svg { transition: none; } }

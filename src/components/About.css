@@ -1,6 +1,6 @@
 .about-section { background: transparent; }
 .about-layout { display: grid; grid-template-columns: minmax(250px, .78fr) minmax(0, 1.22fr); align-items: start; gap: clamp(38px, 7vw, 90px); }
-.about-photo-card { position: relative; width: 100%; margin: 6px 0 0 8px; padding: 10px 10px 37px; background: var(--palette-card); box-shadow: 3px 8px 20px rgb(35 30 20 / 10%); transform: rotate(-2.2deg); }
+.about-photo-card { position: relative; width: calc(100% - 8px); min-width: 0; margin: 6px 0 0 8px; padding: 10px 10px 37px; background: var(--palette-card); box-shadow: 3px 8px 20px rgb(35 30 20 / 10%); transform: rotate(-2.2deg); }
 .about-photo-card img { display: block; width: 100%; aspect-ratio: .82; object-fit: cover; object-position: center 19%; filter: saturate(.78); }
 .about-photo-card figcaption { position: absolute; right: 0; bottom: 7px; left: 0; color: var(--text-secondary); font-family: 'Caveat', cursive; font-size: 20px; text-align: center; }
 .about-copy-card { padding-top: 1px; }
@@ -17,4 +17,5 @@
 .about-currently dd { margin: 0; color: var(--text-secondary); font-size: 14px; line-height: 1.65; }
 .about-more-link { display: inline-flex; gap: 12px; margin-top: 28px; padding-bottom: 4px; color: var(--text-primary); font-size: 14px; }
 @media (max-width: 760px) { .about-layout { grid-template-columns: minmax(190px, .7fr) minmax(0, 1.3fr); gap: 28px; } }
-@media (max-width: 600px) { .about-layout { grid-template-columns: 1fr; gap: 29px; } .about-photo-card { width: min(78%, 300px); justify-self: center; } .about-paragraphs p { font-size: 22px; } .about-currently { grid-template-columns: 1fr; gap: 14px; } }
+@media (max-width: 600px) { .about-layout { grid-template-columns: 1fr; gap: 29px; } .about-photo-card { width: min(78%, 300px); justify-self: center; } .about-paragraphs p { font-size: clamp(20px, 6vw, 22px); } .about-currently { grid-template-columns: 1fr; gap: 14px; } }
+@media (max-width: 380px) { .about-photo-card { width: min(88%, 300px); } .about-currently dl div { grid-template-columns: 82px minmax(0, 1fr); gap: 10px; } }

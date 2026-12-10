@@ -10,7 +10,7 @@
 .project-featured-image > svg { position: absolute; z-index: 1; right: 15px; bottom: 14px; }
 .project-featured-copy { display: flex; flex-direction: column; justify-content: space-between; }
 .project-featured-index { color: var(--palette-primary); font-family: var(--font-family-mono); font-size: 11px; }
-.project-featured-copy h3 { margin: 12px 0 8px; color: var(--text-primary); font-family: var(--font-family-serif); font-size: 38px; font-weight: 400; line-height: 1; }
+.project-featured-copy h3 { margin: 12px 0 8px; color: var(--text-primary); font-family: var(--font-family-serif); font-size: clamp(30px, 4vw, 38px); font-weight: 400; line-height: 1; }
 .project-featured-deck { max-width: 360px; margin: 0; color: var(--text-secondary); font-family: var(--font-family-serif); font-size: 21px; font-style: italic; line-height: 1.4; }
 .project-featured-copy dl { display: grid; gap: 13px; margin: 26px 0; }
 .project-featured-copy dl div { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 12px; }
@@ -42,5 +42,12 @@
   .project-row-year { display: none; }
   .project-row-main h3 { font-size: 25px; }
   .project-cursor-preview { display: none; }
+}
+@media (max-width: 400px) {
+  .project-row { grid-template-columns: 25px minmax(0, 1fr) 42px; gap: 8px; }
+  .project-row-main h3 { font-size: 22px; }
+  .project-row-main p { font-size: 13px; }
+  .project-row-stack, .project-row-number, .project-row-year { font-size: 10px; }
+  .project-featured-copy dl div { grid-template-columns: 72px minmax(0, 1fr); gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .project-featured-image img, .project-row { transition: none; } }
